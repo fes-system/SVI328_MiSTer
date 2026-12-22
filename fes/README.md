@@ -34,3 +34,12 @@ The core needs the user's own SVI-328 BASIC ROM (32 KiB). FES ships none.
   outside an `always` block, a direct instantiation in VHDL names `entity`, and
   a VHDL package or entity is analysed before the files that use it
   (`files.qip`).
+
+## Test disk
+
+`fes/disktest/mkdisk.py OUT.dsk` (needs `pasmo`) builds a disk that boots
+through the BASIC ROM and tests the drive by itself: it reads every MFM sector
+against a known pattern, checks track 39 as the last run left it, writes that
+track again with the next run number and reads it back. The screen goes green or
+red, then shows the keyboard matrix live. A run number that goes up from one
+launch to the next shows that the writes were kept.
