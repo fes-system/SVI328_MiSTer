@@ -81,25 +81,54 @@ module wd1793 #(parameter RWMODE=0, EDSK=1)
 // 4: 10 x 512  = 5.0KB
 // 5: T0 (18x128): 2.25KB, T(n>0) (17x256): 4.25KB
 
+// FES: declared before their first use, as Quartus Pro requires.
+localparam A_COMMAND         = 0;
+localparam A_STATUS          = 0;
+localparam A_TRACK           = 1;
+localparam A_SECTOR          = 2;
+localparam A_DATA            = 3;
+reg [10:0] byte_addr;
+reg [19:0] buff_a /* synthesis keep */;
+reg [1:0] wd_size_code;
+reg [1:0] sd_block /* synthesis keep */= 0;
+reg [1:0] s_drq_busy;
+wire s_drq;
+wire s_busy;
+reg s_intrq;
+reg [7:0] wdreg_sector;
+reg [7:0] q;
+reg buff_rd;
+reg [7:0] disk_track;
+reg [15:0] wd_timer;
+wire wre;
+reg scan_active = 0;
+reg [19:0] scan_addr;
+reg scan_wr;
+reg [1:0] edsk_sizecode = 0;
+reg edsk_side = 0;
+reg [6:0] edsk_track = 0;
+reg [7:0] edsk_sector = 0;
+reg [19:0] edsk_offset = 0;
+reg [7:0] edsk_trackf = 0, edsk_sidef = 0;
+reg [10:0] edsk_addr, edsk_start;
+wire [10:0] edsk_next;
+reg [7:0] spt_size = 0;
+
 assign dout      = q;
 assign drq       = s_drq;
 assign busy      = s_busy;
 assign intrq     = s_intrq;
 assign sd_lba    = scan_active ? scan_addr[19:9] : buff_a[19:9] + sd_block;
 assign prepare   = EDSK ? scan_active : img_mounted;
-assign buff_addr = {buff_a[19:9], 9'd0} + byte_addr;
 assign buff_read = ((addr == A_DATA) && buff_rd);
+assign buff_addr = {buff_a[19:9], 9'd0} + byte_addr;
 
 reg   [7:0] sectors_per_track, edsk_spt = 0;
 wire [10:0] sector_size = 11'd128 << wd_size_code;
-reg  [10:0] byte_addr;
-reg  [19:0] buff_a /* synthesis keep */;
-reg   [1:0] wd_size_code;
 
 reg         sd_busy;
 
 wire  [7:0] buff_dout;
-reg   [1:0] sd_block /* synthesis keep */= 0;
 reg         format;
 reg         buff_wr;    // RWMODE only; declared outside the generate blocks so
 reg   [7:0] spt_addr;   // the code outside them can name them (Verilator)
@@ -181,11 +210,6 @@ end
 
 
 // Register addresses
-localparam A_COMMAND         = 0;
-localparam A_STATUS          = 0;
-localparam A_TRACK           = 1;
-localparam A_SECTOR          = 2;
-localparam A_DATA            = 3;
 
 // States
 typedef enum {
@@ -229,20 +253,17 @@ reg			s_lostdata, s_wrfault; 			     // mode 2,3
 reg 			cmd_mode;
 
 // DRQ/BUSY are always going together
-reg	[1:0]	s_drq_busy;
-wire			s_drq  = s_drq_busy[1];
-wire			s_busy = s_drq_busy[0];
-reg         s_intrq;
+assign s_drq  = s_drq_busy[1];
+assign s_busy = s_drq_busy[0];
 
 reg   [7:0] wdreg_track;
-reg   [7:0] wdreg_sector;
 reg   [7:0] wdreg_data;
 wire  [7:0] wdreg_status = cmd_mode == 0 ?
 	{~ready, s_readonly, s_headloaded, s_seekerr | ~ready, s_crcerr, !disk_track, s_index, s_busy}:
 	{~ready, s_readonly, s_wrfault,    s_seekerr | ~ready, s_crcerr, s_lostdata,  s_drq,   s_busy};
 
 reg   [7:0] read_addr[6];
-reg   [7:0] q;
+io_state_t  state = STATE_IDLE; // FES: declared before its first use
 always @* begin
 	case (addr)
 		A_STATUS: q = wdreg_status;
@@ -252,12 +273,10 @@ always @* begin
 	endcase
 end
 
-reg         buff_rd;
 reg         step_direction; // last step direction
 
-reg   [7:0] disk_track;		 // "real" heads position
+// "real" heads position
 reg  [10:0]	data_length;	 // this many bytes to transfer during read/write ops
-io_state_t  state = STATE_IDLE;
 
 // Reusable expressions
 wire  [7:0] next_track  = (din[6] ? din[5] : step_direction) ? disk_track - 1'd1 : disk_track + 1'd1;
@@ -266,7 +285,6 @@ wire [10:0]	next_length = data_length - 1'b1;
 // Watchdog
 reg         watchdog_set;
 wire        watchdog_bark = (wd_timer == 0);
-reg  [15:0] wd_timer;
 always @(posedge clk_sys) begin
 	if(ce) begin
 		if(watchdog_set) wd_timer <= 4096;
@@ -286,7 +304,7 @@ always @(posedge clk_sys) begin
 end
 
 wire        rde = rd & io_en;
-wire        wre = wr & io_en;
+assign wre = wr & io_en;
 always @(posedge clk_sys) begin
 	reg old_wr, old_rd;
 
@@ -757,23 +775,16 @@ always @(posedge clk_sys) begin
 	end
 end
 
-reg        scan_active = 0;
-reg [19:0] scan_addr;
-reg        scan_wr;
 
-reg  [1:0] edsk_sizecode = 0;      // sector size: 0=128K, 1=256K, 2=512K, 3=1024K
-reg        edsk_side = 0;          // Side number (0 or 1)
-reg  [6:0] edsk_track = 0;         // Track number
-reg  [7:0] edsk_sector = 0;        // Sector number 0..15
-reg [19:0] edsk_offset = 0;
-reg  [7:0] edsk_trackf = 0, edsk_sidef = 0;
+// sector size: 0=128K, 1=256K, 2=512K, 3=1024K
+// Side number (0 or 1)
+// Track number
+// Sector number 0..15
 
-reg [10:0] edsk_addr, edsk_start;
 
 reg [10:0] edsk_size = 0;
-wire[10:0] edsk_next = ((edsk_addr + 1'd1) >= edsk_size) ? 11'd0 : edsk_addr + 1'd1;
+assign edsk_next = ((edsk_addr + 1'd1) >= edsk_size) ? 11'd0 : edsk_addr + 1'd1;
 
-reg  [7:0] spt_size = 0;
 
 generate
 	if(EDSK) begin

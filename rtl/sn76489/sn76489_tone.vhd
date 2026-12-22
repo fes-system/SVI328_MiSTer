@@ -161,7 +161,7 @@ begin
   -----------------------------------------------------------------------------
   -- The attenuator itself
   -----------------------------------------------------------------------------
-  attenuator_b : work.sn76489_attenuator
+  attenuator_b : entity work.sn76489_attenuator  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       attenuation_i => a_q,
       factor_i      => freq_ff_q,

@@ -104,7 +104,7 @@ begin
   -----------------------------------------------------------------------------
   -- Clock Divider
   -----------------------------------------------------------------------------
-  clock_div_b : work.sn76489_clock_div
+  clock_div_b : entity work.sn76489_clock_div  -- FES: direct instantiation names entity (Quartus Pro)
     generic map (
       clock_div_16_g => clock_div_16_g
     )
@@ -119,7 +119,7 @@ begin
   -----------------------------------------------------------------------------
   -- Latch Control = CPU Interface
   -----------------------------------------------------------------------------
-  latch_ctrl_b : work.sn76489_latch_ctrl
+  latch_ctrl_b : entity work.sn76489_latch_ctrl  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       clock_i    => clock_i,
       clk_en_i   => clk_en_s,
@@ -139,7 +139,7 @@ begin
   -----------------------------------------------------------------------------
   -- Tone Channel 1
   -----------------------------------------------------------------------------
-  tone1_b : work.sn76489_tone
+  tone1_b : entity work.sn76489_tone  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       clock_i  => clock_i,
       clk_en_i => clk_en_s,
@@ -154,7 +154,7 @@ begin
   -----------------------------------------------------------------------------
   -- Tone Channel 2
   -----------------------------------------------------------------------------
-  tone2_b : work.sn76489_tone
+  tone2_b : entity work.sn76489_tone  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       clock_i  => clock_i,
       clk_en_i => clk_en_s,
@@ -169,7 +169,7 @@ begin
   -----------------------------------------------------------------------------
   -- Tone Channel 3
   -----------------------------------------------------------------------------
-  tone3_b : work.sn76489_tone
+  tone3_b : entity work.sn76489_tone  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       clock_i  => clock_i,
       clk_en_i => clk_en_s,
@@ -184,7 +184,7 @@ begin
   -----------------------------------------------------------------------------
   -- Noise Channel
   -----------------------------------------------------------------------------
-  noise_b : work.sn76489_noise
+  noise_b : entity work.sn76489_noise  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       clock_i    => clock_i,
       clk_en_i   => clk_en_s,

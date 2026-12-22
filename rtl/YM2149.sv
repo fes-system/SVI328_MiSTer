@@ -64,12 +64,15 @@ module YM2149
 	output [7:0] IOB_out
 );
 
+// FES: declared before their first use, as Quartus Pro requires.
+reg [7:0] ymreg[16];
+reg [7:0] dout;
+
 assign ACTIVE  = ~ymreg[7][5:0];
 assign IOA_out = ymreg[14];
 assign IOB_out = ymreg[15];
 
 reg [7:0] addr;
-reg [7:0] ymreg[16];
 
 // Write to PSG
 reg env_reset;
@@ -93,7 +96,6 @@ end
 
 // Read from PSG
 assign DO = dout;
-reg [7:0] dout;
 always_comb begin
 	dout = 8'hFF;
 	if(~BDIR & BC & !addr[7:4]) begin

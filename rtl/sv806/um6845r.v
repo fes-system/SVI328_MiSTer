@@ -43,6 +43,18 @@ module um6845r
 
 /* verilator lint_off WIDTH */
 
+// FES: declared before their first use, as Quartus Pro requires.
+reg [1:0] R8_skew;
+wire [4:0] interlace;
+reg [7:0] hcc;
+reg [4:0] line;
+wire frame_adj;
+reg field /* synthesis keep */;
+reg [13:0] row_addr;
+reg vde;
+wire [3:0] de;
+reg [1:0] dde;
+
 assign FIELD = ~field & interlace[0];
 
 assign MA = row_addr + hcc;
@@ -59,7 +71,6 @@ reg [6:0] R4_v_total /* synthesis keep */;
 reg [4:0] R5_v_total_adj;
 reg [6:0] R6_v_displayed;
 reg [6:0] R7_v_sync_pos /* synthesis keep */;
-reg [1:0] R8_skew;
 reg [1:0] R8_interlace;
 reg [4:0] R9_v_max_line;
 reg [1:0] R10_cursor_mode;
@@ -118,15 +129,13 @@ always @(posedge CLOCK) begin
 	end
 end
 
-wire [4:0] interlace = &R8_interlace[1:0];
+assign interlace = &R8_interlace[1:0];
 
 reg        in_adj;
 
-reg  [7:0] hcc;
 wire       hcc_last  = (hcc == R0_h_total) && (CRTC_TYPE || R0_h_total); // always false if !R0_h_total on CRTC0
 wire [7:0] hcc_next /* synthesis keep */ = hcc_last ? 8'h00 : hcc + 1'd1;
 
-reg  [4:0] line;
 wire [4:0] line_max  = (in_adj ? R5_v_total_adj-1'd1 : R9_v_max_line) & ~interlace;
 wire       line_last = (line == line_max) || !line_max;
 wire [4:0] line_next = (line_last ? 5'd0 : line + 1'd1 + interlace) & ~interlace;
@@ -137,11 +146,10 @@ wire       row_last  = (row == R4_v_total) || !R4_v_total;
 wire [6:0] row_next  = (row_last & ~frame_adj) ? 7'd0 : row + 1'd1;
 wire       row_new   = line_new & line_last;
 
-wire       frame_adj = row_last && ~in_adj && R5_v_total_adj;
+assign frame_adj = row_last && ~in_adj && R5_v_total_adj;
 wire       frame_new = row_new & (row_last | in_adj) & ~frame_adj;
 
 // counters
-reg  field /* synthesis keep */;
 always @(posedge CLOCK) begin
 	if(~nRESET) begin
 		hcc    <= 0;
@@ -169,7 +177,6 @@ wire CRTC1_reload =  CRTC_TYPE & ~line_last & !row & !hcc_next; //CRTC1 reloads 
 wire CRTC0_reload = ~CRTC_TYPE & line_new & !R4_v_total & !R9_v_max_line;
 
 // address
-reg  [13:0] row_addr;
 always @(posedge CLOCK) begin
 	if(CLKEN) begin
 		if(hcc_next == R1_h_displayed && line_last) row_addr <= row_addr + R1_h_displayed;
@@ -203,7 +210,6 @@ always @(posedge CLOCK) begin
 end
 
 // vertical output
-reg vde;
 always @(posedge CLOCK) begin
 	reg  [3:0] vsc /* synthesis keep */;
 	reg        old_hs;
@@ -234,8 +240,7 @@ always @(posedge CLOCK) begin
 	end
 end
 
-wire [3:0] de = {1'b0, dde[1:0], hde & vde & |R6_v_displayed};
-reg  [1:0] dde;
+assign de = {1'b0, dde[1:0], hde & vde & |R6_v_displayed};
 always @(posedge CLOCK) if (CLKEN) dde <= {dde[0],de[0]};
 
 // Cursor control

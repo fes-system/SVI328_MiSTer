@@ -33,7 +33,8 @@ module sdram
    input             clk,         // clock ~100MHz
                                   //
                                   // SDRAM_* - signals to the MT48LC16M16 chip
-   inout  reg [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus
+   inout      [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus (FES: a net; Quartus Pro drives no inout procedurally)
+   output            SDRAM_CLK,   // FES: forwarded here, inverted, by altddio_out
    output reg [12:0] SDRAM_A,     // 13 bit multiplexed address bus
    output reg        SDRAM_DQML,  // two byte masks
    output reg        SDRAM_DQMH,  // 
@@ -56,15 +57,6 @@ module sdram
    output reg        ready        // dout is valid. Ready to accept new read/write.
 );
 
-assign SDRAM_nCS  = command[3];
-assign SDRAM_nRAS = command[2];
-assign SDRAM_nCAS = command[1];
-assign SDRAM_nWE  = command[0];
-assign SDRAM_CKE  = 1;
-assign {SDRAM_DQMH,SDRAM_DQML} = SDRAM_A[12:11];
-
-assign dout       = latched ? data_l : data_d;
-
 // no burst configured
 localparam BURST_LENGTH        = 3'b000;   // 000=1, 001=2, 010=4, 011=8
 localparam ACCESS_TYPE         = 1'b0;     // 0=sequential, 1=interleaved
@@ -74,7 +66,7 @@ localparam NO_WRITE_BURST      = 1'b1;     // 0= write burst enabled, 1=only sin
 localparam MODE                = {3'b000, NO_WRITE_BURST, OP_MODE, CAS_LATENCY, ACCESS_TYPE, BURST_LENGTH};
 
 localparam sdram_startup_cycles= 14'd12100;// 100us, plus a little more, @ 100MHz
-localparam cycles_per_refresh  = 14'd780;  // (64000*100)/8192-1 Calc'd as (64ms @ 100MHz)/8192 rose
+localparam cycles_per_refresh  = 14'd330;  // FES: (64ms @ 42.95MHz)/8192 is 335; upstream's 780 is for 100MHz
 localparam startup_refresh_max = 14'b11111111111111;
 
 // SDRAM commands
@@ -92,10 +84,18 @@ reg [13:0] refresh_count = startup_refresh_max - sdram_startup_cycles;
 reg  [3:0] command = CMD_INHIBIT;
 reg [24:0] save_addr;
 
-reg        latched;
 reg [15:0] data;
 wire[15:0] data_l = save_addr[0] ? {data[7:0],     data[15:8]}     : {data[15:8],     data[7:0]};
-wire[15:0] data_d = save_addr[0] ? {SDRAM_DQ[7:0], SDRAM_DQ[15:8]} : {SDRAM_DQ[15:8], SDRAM_DQ[7:0]};
+
+// FES: after the registers they name.
+assign SDRAM_nCS  = command[3];
+assign SDRAM_nRAS = command[2];
+assign SDRAM_nCAS = command[1];
+assign SDRAM_nWE  = command[0];
+assign SDRAM_CKE  = 1;
+assign {SDRAM_DQMH,SDRAM_DQML} = SDRAM_A[12:11];
+
+assign dout       = data_l; // FES: always the registered word (below)
 
 typedef enum
 {
@@ -107,26 +107,38 @@ typedef enum
 	STATE_IDLE_4, STATE_IDLE_5, STATE_IDLE_6, STATE_IDLE_7
 } state_t;
 
+// FES: at module scope, where Quartus Pro keeps their initial values (Warning 16754).
+reg old_we = 0, old_rd = 0;
+reg [CAS_LATENCY:0] data_ready_delay = 0;
+
+reg [15:0] new_data;
+reg  [1:0] new_wtbt;
+reg        new_we = 0;
+reg        new_rd = 0;
+reg        save_we = 1;
+
+state_t state = STATE_STARTUP;
+
+// FES: the registered write word and its enable, as upstream's SDRAM_DQ <= 'Z / data.
+reg [15:0] dq_out;
+reg        dq_oe = 0;
+assign SDRAM_DQ = dq_oe ? dq_out : 16'hZZZZ;
+
+// FES: at 43 MHz a CAS 2 word leaves the pins half a clock before the edge
+// upstream registers it on (it relies on the bus holding it), so it is taken
+// on the falling edge in the middle of its window, 2.5 clocks after READ.
+reg [15:0] dq_in;
+always @(negedge clk) dq_in <= SDRAM_DQ;
+
 always @(posedge clk) begin
-	reg old_we, old_rd;
-	reg [CAS_LATENCY:0] data_ready_delay;
-
-	reg [15:0] new_data;
-	reg  [1:0] new_wtbt;
-	reg        new_we;
-	reg        new_rd;
-	reg        save_we = 1;
-
-	state_t state = STATE_STARTUP;
-
 	command <= CMD_NOP;
 	refresh_count  <= refresh_count+1'b1;
 
 	data_ready_delay <= {1'b0, data_ready_delay[CAS_LATENCY:1]};
 
-	// make it ready 1T in advance
-	if(data_ready_delay[1]) {latched, ready} <= {1'b0, 1'b1};
-	if(data_ready_delay[0]) {latched, data}  <= {1'b1, SDRAM_DQ};
+	// FES: ready comes with the registered word. Upstream raised it a clock
+	// earlier and passed the pins through; the DE25 times only registers there.
+	if(data_ready_delay[0]) {ready, data} <= {1'b1, dq_in};
 
 	case(state)
 		STATE_STARTUP: begin
@@ -148,7 +160,7 @@ always @(posedge clk) begin
 			//--  * LOAD_MODE_REG 
 			//--  * 2 cycles wait
 			//------------------------------------------------------------------------
-			SDRAM_DQ   <= 16'bZZZZZZZZZZZZZZZZ;
+			dq_oe      <= 0;
 			SDRAM_A    <= 0;
 			SDRAM_BA   <= 0;
 
@@ -188,7 +200,7 @@ always @(posedge clk) begin
 		STATE_IDLE_3: state <= STATE_IDLE_2;
 		STATE_IDLE_2: state <= STATE_IDLE_1;
 		STATE_IDLE_1: begin
-			SDRAM_DQ   <= 16'bZZZZZZZZZZZZZZZZ;
+			dq_oe      <= 0;
 			state      <= STATE_IDLE;
 			// mask possible refresh to reduce colliding.
 			if(refresh_count > cycles_per_refresh) begin
@@ -230,7 +242,7 @@ always @(posedge clk) begin
 		STATE_READ: begin
 			state       <= STATE_IDLE_5;
 			command     <= CMD_READ;
-			SDRAM_DQ    <= 16'bZZZZZZZZZZZZZZZZ;
+			dq_oe       <= 0;
 
 			// Schedule reading the data values off the bus
 			data_ready_delay[CAS_LATENCY] <= 1;
@@ -239,7 +251,7 @@ always @(posedge clk) begin
 		STATE_WRITE: begin
 			state       <= STATE_IDLE_5;
 			command     <= CMD_WRITE;
-			SDRAM_DQ    <= new_wtbt ? new_data : {new_data[7:0], new_data[7:0]};
+			{dq_oe, dq_out} <= {1'b1, new_wtbt ? new_data : {new_data[7:0], new_data[7:0]}};
 			ready       <= 1;
 		end
 	endcase
@@ -258,5 +270,31 @@ always @(posedge clk) begin
 			else {ready, new_rd} <= {1'b0, 1'b1};
 	end
 end
+
+// FES: upstream's usual SDRAM clock cell, in the form the shell times the pins against.
+altddio_out
+#(
+	.extend_oe_disable("OFF"),
+	.intended_device_family("Cyclone V"),
+	.invert_output("OFF"),
+	.lpm_hint("UNUSED"),
+	.lpm_type("altddio_out"),
+	.oe_reg("UNREGISTERED"),
+	.power_up_high("OFF"),
+	.width(1)
+)
+sdramclk_ddr
+(
+	.datain_h(1'b0),
+	.datain_l(1'b1),
+	.outclock(clk),
+	.dataout(SDRAM_CLK),
+	.aclr(1'b0),
+	.aset(1'b0),
+	.oe(1'b1),
+	.outclocken(1'b1),
+	.sclr(1'b0),
+	.sset(1'b0)
+);
 
 endmodule

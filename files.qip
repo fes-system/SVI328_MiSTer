@@ -12,9 +12,10 @@ set_global_assignment -name VERILOG_FILE rtl/svi_mapper.v
 set_global_assignment -name VHDL_FILE rtl/bram.vhd
 set_global_assignment -name VHDL_FILE rtl/sn76489/sn76489_clock_div.vhd
 set_global_assignment -name VHDL_FILE rtl/sn76489/sn76489_latch_ctrl.vhd
+# FES: an entity or package comes before the files that name it (Quartus Pro)
+set_global_assignment -name VHDL_FILE rtl/sn76489/sn76489_attenuator.vhd
 set_global_assignment -name VHDL_FILE rtl/sn76489/sn76489_noise.vhd
 set_global_assignment -name VHDL_FILE rtl/sn76489/sn76489_tone.vhd
-set_global_assignment -name VHDL_FILE rtl/sn76489/sn76489_attenuator.vhd
 set_global_assignment -name VHDL_FILE rtl/sn76489/sn76489_top.vhd
 set_global_assignment -name VHDL_FILE "rtl/vdp18/vdp18_pack-p.vhd"
 set_global_assignment -name VHDL_FILE rtl/vdp18/vdp18_pattern.vhd
@@ -32,8 +33,9 @@ set_global_assignment -name VHDL_FILE rtl/cv_bus_mux.vhd
 set_global_assignment -name VHDL_FILE rtl/cv_clock.vhd
 set_global_assignment -name VHDL_FILE rtl/cv_por.vhd
 set_global_assignment -name VHDL_FILE rtl/cv_console.vhd
-set_global_assignment -name VHDL_FILE rtl/keyboard_svi.vhd
+# FES: before keyboard_svi.vhd, which uses it
 set_global_assignment -name VHDL_FILE rtl/ps2kbd_pkg.vhd
+set_global_assignment -name VHDL_FILE rtl/keyboard_svi.vhd
 set_global_assignment -name VHDL_FILE rtl/74ls74.vhd
 
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/tape_overlay.sv
@@ -43,7 +45,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/sv806/sv806.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/sv806/sv806_auto.sv
 set_global_assignment -name VERILOG_FILE rtl/sv806/um6845r.v
 
-set_global_assignment -name SYSTEMVERILOG_FILE Svi328.sv
+set_global_assignment -name SYSTEMVERILOG_FILE SVI328.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/tape_rec.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/svi_megarom.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/svi_sdram_arb.sv
