@@ -10,12 +10,6 @@
       "path": "SVI328.sv"
     },
     {
-      "basis": "repository: COPYING",
-      "copyright": [],
-      "license": "GPL-2.0-or-later",
-      "path": "rtl/74ls74.vhd"
-    },
-    {
       "basis": "header",
       "copyright": [],
       "license": "GPL-3.0-or-later",

@@ -29,6 +29,11 @@ The core needs the user's own SVI-328 BASIC ROM (32 KiB). FES ships none.
 - Block RAM (`rtl/bram.vhd`): Agilex 5's single port has no new-data mode, so a
   read in a write's own clock sees the old word. The unused dual-port
   entities are gone.
+- The SV-801's sector buffers (`rtl/sv801/wd1793.sv`) have one write port. With
+  two, each drive's 2 KB became registers and the core did not fit.
+- One clock: the CPU's M1 wait (upstream's `74ls74.vhd`) and the VDP's line
+  counter are clocked by `clk_sys`. Upstream clocks the first with a clock
+  enable, and resets the second asynchronously to a run-time value.
 - Quartus Pro is stricter than Quartus Standard: a net or variable is declared
   before its first use, an initial value is kept only on a register declared
   outside an `always` block, a direct instantiation in VHDL names `entity`, and

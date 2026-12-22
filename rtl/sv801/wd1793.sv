@@ -891,6 +891,10 @@ endgenerate
 
 endmodule
 
+// FES: one write port. Agilex 5 block RAM can't return the new word on both ports
+// of a two-write-port memory, so upstream's became 16,000 registers a drive. The
+// two sides never have to write together: port B's write waits a clock if they do.
+// A read in a write's own clock gives the old word, a clock before the new one.
 module wd1793_dpram #(parameter DATAWIDTH=8, ADDRWIDTH=11)
 (
 	input	                     clock,
@@ -906,24 +910,29 @@ module wd1793_dpram #(parameter DATAWIDTH=8, ADDRWIDTH=11)
 	output reg [DATAWIDTH-1:0] q_b
 );
 
-logic [DATAWIDTH-1:0] ram[0:(1<<ADDRWIDTH)-1];
+reg [DATAWIDTH-1:0] ram[0:(1<<ADDRWIDTH)-1];
 
-always_ff@(posedge clock) begin
-	if(wren_a) begin
-		ram[address_a] <= data_a;
-		q_a <= data_a;
-	end else begin
-		q_a <= ram[address_a];
-	end
+reg                 held = 0;
+reg [ADDRWIDTH-1:0] held_address;
+reg [DATAWIDTH-1:0] held_data;
+
+wire                 write         = wren_a | held | wren_b;
+wire [ADDRWIDTH-1:0] write_address = wren_a ? address_a : held ? held_address : address_b;
+wire [DATAWIDTH-1:0] write_data    = wren_a ? data_a    : held ? held_data    : data_b;
+
+always @(posedge clock) begin
+	if(wren_b & (wren_a | held)) begin
+		held         <= 1;
+		held_address <= address_b;
+		held_data    <= data_b;
+	end else if(~wren_a) held <= 0;
 end
 
-always_ff@(posedge clock) begin
-	if(wren_b) begin
-		ram[address_b] <= data_b;
-		q_b <= data_b;
-	end else begin
-		q_b <= ram[address_b];
-	end
+always @(posedge clock) begin
+	if(write) ram[write_address] <= write_data;
+	q_a <= ram[address_a];
 end
+
+always @(posedge clock) q_b <= ram[address_b];
 
 endmodule

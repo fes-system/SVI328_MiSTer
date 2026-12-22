@@ -39,7 +39,7 @@ Frames are PNG (`OUTDIR/frame_NNNNN.png`), the active picture only.
 
 | Hardware (`Svi328.sv`, `rtl/`) | Simulator |
 |---|---|
-| `cv_console.vhd`, `cv_addr_dec.vhd`, `cv_bus_mux.vhd`, `74ls74.vhd` | `rtl_sv/svi_console.sv` (one file, same logic) |
+| `cv_console.vhd`, `cv_addr_dec.vhd`, `cv_bus_mux.vhd` | `rtl_sv/svi_console.sv` (one file, same logic) |
 | t80sv_T80pa (`rtl/t80sv`) | the same file (`make tv80`: tv80e, `rtl_sv/tv80`, from ColecoAdam_MiSTer 5dc296a, fixed) |
 | vdp18 VHDL (`rtl/vdp18`) | vdp18v (`rtl_sv/vdp18v`, ColecoAdam's SV TMS9918A with its sprite/5th-sprite fixes; SVI's vsync change 6ca3b9c ported into `vdp18_hor_vert.sv`) |
 | `keyboard_svi.vhd` | `rtl_sv/svi_keyboard.sv`, table for table, bugs included |
