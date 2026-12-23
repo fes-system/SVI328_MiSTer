@@ -365,7 +365,8 @@ inst_psg : jt49_bus
   PORT MAP(
 		 clk => clk_i,
 		 clk_en => clk_en_1m79_p_s,
-		 sel => '0',
+		 -- FES: 1, as clk_en is already the AY's 1.79 MHz. 0 halves it again, an octave low.
+		 sel => '1',
 		 rst_n => reset_n_s,
 		 bc1 => not ay_addr_we_n_s or not ay_data_rd_n_s,
 		 bdir => not ay_addr_we_n_s or not ay_data_we_n_s,

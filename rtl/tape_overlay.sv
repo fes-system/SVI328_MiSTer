@@ -238,7 +238,7 @@ module svi_tape_status (
 endmodule
 
 module svi_tape_overlay #(
-  parameter logic [3:0] FACTOR = 4'd4      // shown as "x4" while turbo is on
+  parameter logic [3:0] FACTOR = 4'd4      // shown as "X4" while turbo is on
 )(
   input  logic         clk,         // video clock
   input  logic         ce_pix,
@@ -324,7 +324,7 @@ module svi_tape_overlay #(
       5'd13: ch = digit(total[15:12], 1'b1);  5'd14: ch = digit(total[11:8], 1'b0);
       5'd15: ch = ":";
       5'd16: ch = digit(total[7:4], 1'b0);  5'd17: ch = digit(total[3:0], 1'b0);
-      5'd19: ch = fast ? "x" : " ";
+      5'd19: ch = fast ? "X" : " ";  // FES: the font has no lower case
       5'd20: ch = fast ? digit(FACTOR, 1'b0) : " ";
       default: ch = " ";
     endcase

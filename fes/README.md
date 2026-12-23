@@ -34,6 +34,9 @@ The core needs the user's own SVI-328 BASIC ROM (32 KiB). FES ships none.
 - One clock: the CPU's M1 wait (upstream's `74ls74.vhd`) and the VDP's line
   counter are clocked by `clk_sys`. Upstream clocks the first with a clock
   enable, and resets the second asynchronously to a run-time value.
+- The AY-3-8910 gets its real 1.79 MHz clock. Upstream halves it again (`sel`),
+  which plays every note an octave low.
+- The tape bar shows its speed as "X4": its font has no lower-case letters.
 - Quartus Pro is stricter than Quartus Standard: a net or variable is declared
   before its first use, an initial value is kept only on a register declared
   outside an `always` block, a direct instantiation in VHDL names `entity`, and
