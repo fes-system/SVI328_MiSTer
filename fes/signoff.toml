@@ -1,0 +1,19 @@
+# Reviewed Design Assistant findings inside this port's core, checked by the FES
+# package gate (fes-system/fes boards/de25nano/scanout/machine_findings.py).
+# A finding this table does not name refuses the package. Change it only with a
+# Quartus report of the commit it reviews.
+version = 1
+
+[[basis]]
+rule = "LNT-30023"
+name = "cas-reader-start"
+count = 1
+match = { 0 = "<emu>CASReader\\|sq_start" }
+qualifier = """The cassette reader's start flag loads the square generator (rtl/square_gen.v). Synthesis uses it, and its inverse for data[0], as a synchronous clear of that state. The flag and every register it clears are clocked by clk_sys and timed."""
+
+[[basis]]
+rule = "LNT-30010"
+name = "pixel-enable-divider"
+count = 1
+match = { 0 = "<emu>ce_5m37" }
+qualifier = """The 5.37 MHz enable is a clk_sys register. It enables the divide-by-three counter d3 and gates ce_1m79, which synthesis builds as a synchronous clear. Both are clocked by clk_sys and timed."""

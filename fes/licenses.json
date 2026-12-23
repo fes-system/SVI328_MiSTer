@@ -1,0 +1,366 @@
+{
+  "expression": "BSD-3-Clause AND GPL-2.0-or-later AND GPL-3.0-or-later",
+  "files": [
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2017-2019 Sorgelig"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "SVI328.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Jt49/jt49.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Jt49/jt49_bus.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Jt49/jt49_cen.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Jt49/jt49_div.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Jt49/jt49_eg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Jt49/jt49_exp.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/Jt49/jt49_noise.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) MikeJ - Jan 2005",
+        "Copyright (c) 2016-2019 Sorgelig"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/YM2149.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/bram.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/cassette.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cv_addr_dec.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cv_bus_mux.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cv_clock.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cv_console.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cv_por.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/jt8255.v"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/keyboard_svi.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/ps2kbd_pkg.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2015-2019 Sorgelig"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sdram.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2005, 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/sn76489/sn76489_attenuator.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2005, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/sn76489/sn76489_clock_div.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2005, 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/sn76489/sn76489_latch_ctrl.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2005, 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/sn76489/sn76489_noise.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2005, 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/sn76489/sn76489_tone.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2005, 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/sn76489/sn76489_top.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/square_gen.v"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/sv801/sv801.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2007,2008 Viacheslav Slavinsky",
+        "Copyright (C) 2016 Sorgelig"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/sv801/wd1793.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/sv806/sv806.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/sv806/sv806_auto.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2018 Sorgelig"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/sv806/um6845r.v"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/svi_mapper.v"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/svi_megarom.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/svi_sdram_arb.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (C) 2026 Rodimus  (SystemVerilog translation; Phoenix 8080 / 8085 additions)",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org). All rights reserved.",
+        "Copyright (C) 2026 Rodimus  (SystemVerilog translation; Phoenix 8080 / 8085 additions)",
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org). All rights reserved."
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/t80sv/t80sv_all.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/tape_overlay.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/tape_rec.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_addr_mux.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_clk_gen.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_col_mux.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/vdp18/vdp18_col_pack-p.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_core.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_cpuio.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_ctrl.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_hor_vert.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "GPL-2.0-or-later",
+      "path": "rtl/vdp18/vdp18_pack-p.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_pattern.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2006, Arnim Laeuger (arnim.laeuger@gmx.net)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/vdp18/vdp18_sprite.vhd"
+    }
+  ],
+  "format": 1,
+  "problems": [],
+  "project": "SVI328",
+  "root_licence_files": [
+    "COPYING"
+  ]
+}

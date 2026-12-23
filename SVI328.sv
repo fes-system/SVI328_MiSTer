@@ -62,6 +62,26 @@ assign HDMI_BLACKOUT = 0;
 assign HDMI_BOB_DEINT = 0;
 
 
+// FES: declared before their first use, as Quartus Pro requires.
+wire ioctl_download;
+wire pending;
+reg info_req = 0;
+wire [17:0] ram_a;
+wire isRam, open_bus;
+wire [7:0] R,G,B,ay_port_b;
+wire svi_audio_in;
+wire cpu_iorq_n, cpu_m1_n;
+wire [7:0] fdc_dout, m806_dout;
+wire fdc_dout_en, m806_dout_en, m806_wait, m806_ramdis;
+wire fdc_led;
+wire m806_video, m806_hs, m806_vs, m806_de;
+wire tape_in;
+wire CAS_dout;
+wire [2:0] CAS_status;
+wire play, rewind;
+reg cas_dl_r = 0, tape_loaded = 0;
+wire [23:0] ov_rgb;
+
 wire [127:0] status;
 
 // megaROM and tape save (declared here: used above their sections)
@@ -109,7 +129,7 @@ parameter CONF_STR = {
 	"P1O[23],SV-801 disk,On,Off;",
 	"P1O[24],SV-806 80-column,On,Off;",
 	"P1-;",
-	"P1O[15],Tape input,File,ADC;",
+	// FES: no "Tape input" (status[15]): the DE25 has no tape ADC, so the tape is the file
 	"H1P1O[16],Tape speed,4x,Normal;",
 	"h1P1-;",
 	"P1-;",
@@ -122,9 +142,7 @@ parameter CONF_STR = {
 	"P2O[20],Video standard,PAL,NTSC;",
 	"P2O[6],Border,No,Yes;",
 	"P2-;",
-	"P2O[2:1],Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
-	"P2O[11:10],Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",
-	"P2O[9:7],Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
+	"P2O[2:1],Aspect ratio,Original,Full Screen;", // FES: no ARC, scale, scandoubler or effects; FES places the picture
 	"P2-;",
 	"H1P2O[17],Tape overlay,On,Off;",
 	"h1P2-;",
@@ -198,7 +216,6 @@ wire  [1:0] buttons;
 
 wire [31:0] joy0, joy1;
 
-wire        ioctl_download;
 wire  [7:0] ioctl_index;
 wire        ioctl_wr;
 wire        sdram_rdy;
@@ -284,7 +301,7 @@ wire m806_on = ~cfg[24] & m806_rom;
 
 assign LED_DISK = {1'b0, svi_audio_in | (fdc_on & fdc_led)};
 
-wire pending = {status[24:20], status[6]} != {cfg[24:20], cfg[6]};
+assign pending = {status[24:20], status[6]} != {cfg[24:20], cfg[6]};
 
 // Eject cartridge (status[18]): the cartridge leaves the machine at once,
 // and the machine resets as when a cartridge is pulled out with the power on.
@@ -293,7 +310,6 @@ always @(posedge clk_sys) eject_r <= status[18];
 wire cart_eject = status[18] & ~eject_r;
 
 // Tape mount: "Tape ready (rewound)" (tape-standard rule 5).
-reg  info_req = 0;
 reg  cas_dl_end_r = 0;
 always @(posedge clk_sys) begin
 	cas_dl_end_r <= ioctl_download && ioctl_isCAS;
@@ -397,8 +413,6 @@ spram #(18) ram
 );
 
 
-wire [17:0] ram_a;
-wire isRam, open_bus;
 wire isCart = ram_a[17:16] == 2'b01;   // the cartridge bank (11 / 12)
 
 // Cartridge: loaded through index 1 at 10000-1FFFF; cart_last is the offset of
@@ -441,7 +455,6 @@ assign AUDIO_MIX = 0;
 
 assign CLK_VIDEO = clk_sys;
 
-wire [7:0] R,G,B,ay_port_b;
 wire hblank, vblank;
 wire hsync, vsync;
 
@@ -449,7 +462,7 @@ wire [31:0] joya = status[3] ? joy1 : joy0;
 wire [31:0] joyb = status[3] ? joy0 : joy1;
 
 
-wire svi_audio_in = status[15] ? tape_in : (CAS_status != 0 ? CAS_dout : 1'b0);
+assign svi_audio_in = status[15] ? tape_in : (CAS_status != 0 ? CAS_dout : 1'b0);
 
 cv_console console
 (
@@ -512,14 +525,7 @@ cv_console console
 /////////////////  VIDEO  /////////////////////////
 
 assign VGA_F1 = 0;
-assign VGA_SL = sl[1:0];
-
-// Aspect ratio, Scale and Scandoubler Fx change the monitor, not the machine:
-// they act at once (video-standard.md rule 3), read from status, not cfg.
-// Fx: 0 None, 1 HQ2x, 2-4 CRT 25/50/75% (VGA_SL 1-3).
-wire [2:0] sfx = status[9:7];
-wire [2:0] sl3 = sfx - 3'd1;
-wire [1:0] sl  = (sfx >= 3'd2 && sfx <= 3'd4) ? sl3[1:0] : 2'd0;
+assign VGA_SL = 2'd0; // FES: no scanline effect
 
 // Display (status[26:25], acts at once): the VDP, or the SV-806's own monochrome
 // output (a second monitor on the real machine). Only with the card present.
@@ -563,33 +569,28 @@ always @(posedge CLK_VIDEO) begin
 		if(~hs_o & ~hsync) vs_o <= ~vsync;
 	end
 end
-wire freeze_sync;
-
 wire [23:0] rgb80 = (m806_de & m806_video) ? 24'h33FF33 : 24'h000000;   // green phosphor (MAME)
 wire [23:0] rgb_o = show80 ? rgb80 : ov_rgb;
 
-wire vga_de;
-
-video_mixer #(.LINE_LENGTH(640), .GAMMA(1)) video_mixer
-(
-	.*,
-
-	.ce_pix(show80 ? ce_12m : ce_5m37),
-
-	.scandoubler((sfx != 3'd0) || forced_scandoubler),
-	.hq2x(sfx == 3'd1),
-
-	.VGA_DE(vga_de),
-	.R(rgb_o[23:16]),
-	.G(rgb_o[15:8]),
-	.B(rgb_o[7:0]),
-
-	// Positive pulses.
-	.HSync(hs_o),
-	.VSync(vs_o),
-	.HBlank(show80 ? ~m806_de : hblank),
-	.VBlank(show80 ? (m806_vb & ~m806_de) : vblank)
-);
+// FES: the native picture, registered on its pixel enable, in place of
+// video_mixer. The enable is a one-clock pulse on CLK_VIDEO, so CE_PIXEL
+// follows it a clock later with the pixel it marks.
+wire       vid_ce_in = show80 ? ce_12m : ce_5m37;
+reg        vid_ce = 0;
+reg [23:0] vid_rgb;
+reg        vid_hs, vid_vs, vid_de;
+always @(posedge CLK_VIDEO) begin
+	vid_ce <= vid_ce_in;
+	if (vid_ce_in) begin
+		vid_rgb <= rgb_o;
+		vid_hs  <= hs_o;
+		vid_vs  <= vs_o;
+		vid_de  <= show80 ? m806_de : ~(hblank | vblank);
+	end
+end
+assign CE_PIXEL = vid_ce;
+assign {VGA_R, VGA_G, VGA_B} = vid_rgb;
+assign {VGA_HS, VGA_VS, VGA_DE} = {vid_hs, vid_vs, vid_de};
 
 // Original aspect ratio (video-standard.md, Sizes): ARX:ARY = hsize x PAR : vsize,
 // PAR = square-pixel rate / pixel rate. Square-pixel rate: PAL 7.375 MHz,
@@ -613,25 +614,13 @@ always @(posedge CLK_VIDEO) begin
 	else                       {orig_x, orig_y} <= {12'd2272, 12'd1687};
 end
 
-video_freak video_freak
-(
-	.*,
-	.VGA_DE_IN(vga_de),
-	.ARX((!ar) ? orig_x : {10'd0, ar - 2'd1}),
-	.ARY((!ar) ? orig_y : 12'd0),
-	.CROP_SIZE(12'd0),
-	.CROP_OFF(5'd0),
-	.SCALE({1'b0, status[11:10]})
-);
-
-
-
+// FES: the ratio goes straight to the shell, with no video_freak (crop and
+// scale). Full Screen is a zero ratio, as upstream's.
+assign VIDEO_ARX = ar ? 13'd0 : {1'b0, orig_x};
+assign VIDEO_ARY = ar ? 13'd0 : {1'b0, orig_y};
 
 /////////////////  Expansion cards  /////////////////////////
 
-wire        cpu_iorq_n, cpu_m1_n;
-wire  [7:0] fdc_dout, m806_dout;
-wire        fdc_dout_en, m806_dout_en, m806_wait, m806_ramdis;
 
 // SV-801 disk controller (OSD Machine > SV-801 disk, taken at reset).
 sv801 sv801
@@ -665,10 +654,8 @@ sv801 sv801
 
 	.led(fdc_led)
 );
-wire fdc_led;
 
 // SV-806 80-column card (OSD Machine > SV-806 80-column, taken at reset).
-wire m806_video, m806_hs, m806_vs, m806_de;
 sv806 sv806
 (
 	.clk(clk_sys),
@@ -702,25 +689,11 @@ sv806 sv806
 
 /////////////////  Tape In   /////////////////////////
 
-wire tape_in;
-wire tape_adc, tape_adc_act;
-
-assign tape_in = tape_adc_act & tape_adc;
-
-ltc2308_tape #(.ADC_RATE(120000), .CLK_RATE(42954545)) tape
-(
-  .clk(clk_sys),
-  .ADC_BUS(ADC_BUS),
-  .dout(tape_adc),
-  .active(tape_adc_act)
-);
-
+// FES: no tape ADC (ltc2308) on the DE25.
+assign tape_in = 1'b0;
 
 ///////////// OSD CAS load //////////
 
-wire CAS_dout;
-wire [2:0] CAS_status;
-wire play, rewind;
 wire CAS_rd;
 wire [24:0] CAS_addr;
 wire [7:0] CAS_di;
@@ -733,7 +706,7 @@ end
 // Tape image in SDRAM (32 MB: no size limit in practice; the old 256 KB
 // block RAM buffer wrapped bigger tapes). Written by the CAS download
 // (ioctl_wait holds Main while the SDRAM is busy), read by the player.
-assign SDRAM_CLK = ~clk_sys;
+// FES: rtl/sdram.sv forwards SDRAM_CLK, the inverted clk_sys.
 // The cartridge is copied there too, at 1000000h, for the megaROM pages.
 wire        sdr_rd;
 wire [24:0] sdr_addr;
@@ -856,7 +829,6 @@ cassette CASReader(
 
 /////////////////  Tape status bar and next-step hint  /////////////////
 
-reg  cas_dl_r = 0, tape_loaded = 0;
 wire cas_dl = ioctl_download && ioctl_isCAS;
 always @(posedge clk_sys) begin
 	cas_dl_r <= cas_dl;
@@ -868,7 +840,6 @@ wire   [4:0] tape_hint_len;
 wire [175:0] tape_hint_text;
 wire [223:0] tape_status_word;
 wire         tape_status_req, tape_status_ack;
-wire  [23:0] ov_rgb;
 
 svi_tape_hint tape_hint
 (

@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------------
 // SVI-318/328 machine: SystemVerilog port of rtl/cv_console.vhd (+ cv_addr_dec,
-// cv_bus_mux, 74ls74 M1 wait) for Verilator.
+// cv_bus_mux) for Verilator.
 //
 // Same structure and signal meaning as the VHDL the hardware build uses. The
 // CPU is the same t80sv_T80pa as the hardware (rtl/t80sv; `make tv80` builds

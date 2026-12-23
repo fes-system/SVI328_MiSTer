@@ -61,12 +61,12 @@ module svi_tape_hint (
   localparam logic [1:0] K_NONE = 2'd0, K_LOAD = 2'd1, K_RUN = 2'd2;
   logic [1:0]  kind;
 
-  initial begin
+  initial begin  // FES: the always below are not always_ff: Quartus Pro allows such a register one writer
     run55 = 0; nblk = 0; blk1 = 0; blk2 = 0; hcnt = 0; hdr_on = 0; hdr_ok = 0;
     ftype = 0; run_done = 0; old_tog = 0;
   end
 
-  always_ff @(posedge clk) begin
+  always @(posedge clk) begin
     if (dl_start) begin
       run55 <= 0; nblk <= 0; blk1 <= 0; blk2 <= 0; hcnt <= 0; hdr_on <= 0; hdr_ok <= 0;
       ftype <= 0; run_done <= 0;
@@ -187,12 +187,12 @@ module svi_tape_status (
 
   wire [223:0] pack = {hint_show, hint_len, hint_text, loaded, playing, fast, fill, elapsed, total};
 
-  initial begin
+  initial begin  // FES: the always below are not always_ff: Quartus Pro allows such a register one writer
     elapsed = 0; total = 0; frac = 0; ticks = 0; rem = 0; run55 = 0; last_pos = 0;
     thresh = 0; fill = 0; computing = 0; was_busy = 0; req = 0; status = 0; ack_sync = 0;
   end
 
-  always_ff @(posedge clk) begin
+  always @(posedge clk) begin
     ack_sync <= {ack_sync[0], ack};
 
     // Total: ticks of the image as the player will send it.
@@ -257,13 +257,13 @@ module svi_tape_overlay #(
   logic [9:0]   y, height;
   logic         line_active, old_hblank, old_vblank;
 
-  initial begin
+  initial begin  // FES: the always below are not always_ff: Quartus Pro allows such a register one writer
     req_sync = 0; ack = 0; shown = 0; x = 0; y = 0; width = 0; height = 0;
     line_active = 0; old_hblank = 0; old_vblank = 0;
   end
 
   // Measure the active picture each frame (256x192, or larger with the border).
-  always_ff @(posedge clk) begin
+  always @(posedge clk) begin
     req_sync <= {req_sync[0], req};
     if (req_sync[1] != ack) begin shown <= status; ack <= req_sync[1]; end
     if (ce_pix) begin

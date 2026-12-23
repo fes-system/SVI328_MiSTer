@@ -204,13 +204,6 @@ architecture struct of cv_console is
       DIR       : in  std_logic_vector(211 downto 0));
   end component;
 
-  component ls74 IS
-  port(d,
-	  clr,
-     pre,
-     clk   : IN std_logic;
-     q     : OUT std_logic);
-  end component;
   
   signal por_n_s          : std_logic;
   signal reset_n_s        : std_logic;
@@ -226,7 +219,8 @@ architecture struct of cv_console is
   signal int_n_s          : std_logic;
   signal iorq_n_s         : std_logic;
   signal m1_n_s           : std_logic;
-  signal m1_wait_q        : std_logic;
+  signal m1_wait_q        : std_logic := '1';
+  signal m1_seen_q        : std_logic := '1';
   signal rd_n_s,
          wr_n_s           : std_logic;
   signal mreq_n_s         : std_logic;
@@ -304,7 +298,7 @@ begin
   -----------------------------------------------------------------------------
   -- Reset generation
   -----------------------------------------------------------------------------
-  por_b : work.cv_por
+  por_b : entity work.cv_por  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       clk_i   => clk_i,
       por_n_o => por_n_s
@@ -323,7 +317,7 @@ begin
 
   -- AY-3-8910: 5.369 MHz / 3 = 1.79 MHz. cv_clock is the ColecoVision divide-by-3,
   -- so its port names (10m7 in, 3m58 out) are the ColecoVision rates, not these.
-  clock_b2 : work.cv_clock
+  clock_b2 : entity work.cv_clock  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       clk_i         => clk_i,
       clk_en_10m7_i => clk_en_5m37_i,
@@ -450,23 +444,18 @@ inst_psg : jt49_bus
 	 
   -----------------------------------------------------------------------------
   -- Z80 Wait Signal
-  ls74_inst : ls74
-  port map 
-  (	d   => m1_n_s,
-	   clr => '1',
-      pre => m1_wait_q,
-      clk => clk_en_3m58_p_s,
-      q   => wait_n_s
-  );
-
-  ls74_inst2 : ls74
-  port map 
-  (	d   => wait_n_s,
-	   clr => '1',
-      pre => '1',
-      clk => clk_en_3m58_p_s,
-      q   => m1_wait_q
-  );
+  -- FES: the two 74LS74s, one wait in every M1 cycle. Upstream clocks them with
+  -- the CPU's clock enable; here clk_i clocks them on that enable.
+  m1_wait: process (clk_i)
+  begin
+    if rising_edge(clk_i) then
+      if clk_en_3m58_p_s = '1' then
+        m1_seen_q <= m1_n_s or not m1_wait_q;
+        m1_wait_q <= wait_n_s;
+      end if;
+    end if;
+  end process m1_wait;
+  wait_n_s <= m1_seen_q or not m1_wait_q;
 
 
   
@@ -476,7 +465,7 @@ inst_psg : jt49_bus
   -----------------------------------------------------------------------------
   -- TMS9928A Video Display Processor
   -----------------------------------------------------------------------------
-  vdp18_b : work.vdp18_core
+  vdp18_b : entity work.vdp18_core  -- FES: direct instantiation names entity (Quartus Pro)
     generic map (
       compat_rgb_g  => compat_rgb_g
     )
@@ -517,7 +506,7 @@ inst_psg : jt49_bus
   -----------------------------------------------------------------------------
   -- Address decoder
   -----------------------------------------------------------------------------
-  addr_dec_b : work.cv_addr_dec
+  addr_dec_b : entity work.cv_addr_dec  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       clk_i           => clk_i,
       reset_n_i       => reset_n_i,
@@ -546,7 +535,7 @@ inst_psg : jt49_bus
   -- Bus multiplexer
   -----------------------------------------------------------------------------
 
-  bus_mux_b : work.cv_bus_mux
+  bus_mux_b : entity work.cv_bus_mux  -- FES: direct instantiation names entity (Quartus Pro)
     port map (
       ram_ce_n_i      => ram_ce_n_s,
       vdp_r_n_i       => vdp_r_n_s,

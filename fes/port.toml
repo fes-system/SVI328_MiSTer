@@ -1,0 +1,27 @@
+# FES port metadata (ADR 0011). Read by the FES farm at the commit pinned in
+# fes-system/fes config/cores.toml. After a change, rerun the licence scan.
+version = 1
+core_id = "mister.svi328"
+project = "SVI328"
+system = "svi328"          # FES system id, shared with native cores of the same machine
+family_id = "svi328"
+label = "Spectravideo SVI-328"
+description = "Spectravideo SVI-318 and SVI-328 home computers, with tape, cartridge, SV-801 disk drives and the SV-806 80-column card (MiSTer port). Needs your own BASIC ROM."
+core_class = "computer"    # computer | console | handheld | arcade | utility
+standing = "experimental"
+upstream_repo = "https://github.com/MiSTer-devel/SVI328_MiSTer"
+mirror_branch = "main"
+credits = ["Sorgelig and the MiSTer-devel contributors", "Naeloob, RWDevTeam (memory mapper)", "Arnim Laeuger (vdp18, sn76489)", "Jose Tejada (jt49)"]
+# SDRAM came with fes.mister-shell 1.1. The keyboard types into the core.
+interfaces = [{ id = "fes.mister-shell", major = 1, minor = 1 }, { id = "fes.keyboard.hid", major = 1, minor = 0 }]
+
+[media_profile]
+extensions = [".cas", ".dsk", ".bin", ".rom"]
+requires_media = true
+supports_saves = true      # a disk keeps its writes as the game's save
+
+[presentation]
+family_label = "Spectravideo SVI-328"
+
+[licence]
+default = "GPL-2.0-or-later"  # applies only to files without a header
