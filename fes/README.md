@@ -26,6 +26,8 @@ The core needs the user's own SVI-328 BASIC ROM (32 KiB). FES ships none.
   - A refresh every 330 clocks. Upstream's 780 is for 100 MHz: at 43 MHz a row
     waited 149 ms, over the chip's 64 ms.
   - `SDRAM_DQ` is driven from a registered word and enable.
+  - The controller starts after the PLL's lock, through a two-register
+    synchroniser. `fes/port.sdc` cuts the path into its first register.
 - Block RAM (`rtl/bram.vhd`): Agilex 5's single port has no new-data mode, so a
   read in a write's own clock sees the old word. The unused dual-port
   entities are gone.

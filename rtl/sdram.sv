@@ -124,6 +124,12 @@ reg [15:0] dq_out;
 reg        dq_oe = 0;
 assign SDRAM_DQ = dq_oe ? dq_out : 16'hZZZZ;
 
+// FES: init is the PLL's lock, asynchronous to clk: two registers take it
+// into clk before the controller uses it. fes/port.sdc finds the first by name
+// (so preserve) and cuts the path into it.
+(* preserve *) reg [1:0] init_sync = 2'b11;
+always @(posedge clk) init_sync <= {init_sync[0], init};
+
 // FES: at 43 MHz a CAS 2 word leaves the pins half a clock before the edge
 // upstream registers it on (it relies on the bus holding it), so it is taken
 // on the falling edge in the middle of its window, 2.5 clocks after READ.
@@ -256,7 +262,7 @@ always @(posedge clk) begin
 		end
 	endcase
 
-	if(init) begin
+	if(init_sync[1]) begin // FES: the synchronised lock
 		state <= STATE_STARTUP;
 		refresh_count <= startup_refresh_max - sdram_startup_cycles;
 	end
