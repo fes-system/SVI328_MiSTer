@@ -151,11 +151,16 @@ begin
         end if;
 
         -- The vertical counter -----------------------------------------------
-        if cnt_vert_q = last_line_s then
-          cnt_vert_q <= first_line_s;
-        elsif vert_inc_s then
+        -- FES: the last line is as long as the others. Upstream leaves it after
+        -- one pixel, which makes frames of 312 and 261 lines instead of 313 and
+        -- 262: picture and interrupt come 0.3 and 0.4 % too fast.
+        if vert_inc_s then
           -- increment when horizontal counter is at trigger position
-          cnt_vert_q <= cnt_vert_q + 1;
+          if cnt_vert_q = last_line_s then
+            cnt_vert_q <= first_line_s;
+          else
+            cnt_vert_q <= cnt_vert_q + 1;
+          end if;
         end if;
 
         -- Horizontal sync ----------------------------------------------------
@@ -171,9 +176,11 @@ begin
         end if;
 
         -- Vertical sync ------------------------------------------------------
-        if    cnt_vert_q = last_line_s - 3 then
+        -- FES: the last three lines, as on the chip (NTSC 219 to 221). It holds
+        -- the pattern counter at 0, so it lasts until the line counter wraps.
+        if    cnt_vert_q = last_line_s - 2 then
 		    vsync_n_o <= '0';
-		  elsif cnt_vert_q = last_line_s then
+		  elsif cnt_vert_q = first_line_s then
 		    vsync_n_o <= '1';
 		  end if;
 		  

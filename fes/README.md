@@ -38,6 +38,11 @@ The core needs the user's own SVI-328 BASIC ROM (32 KiB). FES ships none.
   enable, and resets the second asynchronously to a run-time value.
 - The AY-3-8910 gets its real 1.79 MHz clock. Upstream halves it again (`sel`),
   which plays every note an octave low.
+- A frame of the VDP has all its lines, 313 in PAL and 262 in NTSC (50.16 and
+  59.92 frames a second). Upstream leaves the last line after one pixel, so the
+  picture and the VDP's interrupt come 0.3 and 0.4 % too fast. The vertical
+  sync is the last three lines, as on the chip, and lasts until the line counter
+  wraps: it also holds the pattern counter at 0.
 - The tape bar shows its speed as "X4": its font has no lower-case letters.
 - Quartus Pro is stricter than Quartus Standard: a net or variable is declared
   before its first use, an initial value is kept only on a register declared
