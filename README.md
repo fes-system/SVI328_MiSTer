@@ -1,3 +1,21 @@
+**This is the [FES](https://github.com/fes-system/fes) version, for the DE25-Nano.** It builds the Spectravideo SVI-328 as `mister.svi328`, from [MiSTer-devel/SVI328_MiSTer](https://github.com/MiSTer-devel/SVI328_MiSTer). The work is on the `fes` branch.
+
+What FES changed:
+
+- The sound chip runs at its real 1.79 MHz. Upstream plays every note an octave low.
+- A frame has all its lines, 313 in PAL and 262 in NTSC. Upstream runs 0.3 to 0.4 % fast.
+- The SDRAM is refreshed often enough at this core's clock.
+- Tapes are files. There is no tape input through the ADC, which the DE25 does not have.
+- FES scales and places the picture itself, so the menu has no scaler, crop or scandoubler options.
+- A [test disk](fes/disktest) checks the SV-801 drive by itself.
+- You supply the BASIC ROM.
+
+Every change, with its reason, is in [fes/README.md](fes/README.md). Games tested on FES are listed at [fes-system.org](https://fes-system.org/cores/).
+
+The rest of this page is upstream's and describes the MiSTer build. Its installation steps and some of its features don't apply to FES.
+
+---
+
 # Spectravideo SVI-328 / SVI-318
 
 Core by fpganoob on misterfpga.org.
